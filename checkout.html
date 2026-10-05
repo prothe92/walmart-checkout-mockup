@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Walmart Self-Checkout</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      :root {
+        --walmart-blue: #0071ce;
+        --walmart-blue-dark: #0057a6;
+        --walmart-yellow: #ffc220;
+        --walmart-yellow-dark: #f4b400;
+        --page-bg: #f5f7fb;
+        --card-bg: #ffffff;
+        --line: #e8edf5;
+        --text: #171a1f;
+        --muted: #5d6471;
+        --muted-soft: #7d8794;
+        --green: #099661;
+        --shadow: 0 18px 40px rgba(16, 24, 40, 0.08);
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(180deg, #eef5ff 0%, var(--page-bg) 100%);
+        color: var(--text);
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+      }
+
+      button, input, select {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .page-shell {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        max-width: 1400px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(30, 41, 59, 0.1);
+        border-radius: 16px;
+        padding: 16px 20px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+
+      .brand-wrap {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-mark {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, var(--walmart-blue), var(--walmart-blue-dark));
+        box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .brand-spark {
+        color: white;
+        font-weight: 900;
+        font-size: 1.5rem;
+      }
+
+      .brand-copy {
+        display: flex;
+        flex-direction: column;
+        line-height: 1;
+      }
+
+      .brand-name {
+        font-size: 1.4rem;
+        font-weight: 900;
+        letter-spacing: -0.05em;
+      }
+
+      .brand-subtitle {
+        font-size: 0.7rem;
+        color: var(--muted);
+        margin-top: 2px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .checkout-progress {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-left: auto;
+      }
+
+      .step {
+        padding: 8px 12px;
+        border-radius: 999px;
+        color: var(--muted);
+        background: #eef3fb;
+        font-size: 0.75rem;
+        font-weight: 700;
+        transition: all 0.2s;
+      }
+
+      .step.active,
+      .step.current {
+        background: #dfeeff;
+        color: var(--walmart-blue-dark);
+      }
+
+      .step.current {
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(0, 113, 206, 0.7); }
+        50% { box-shadow: 0 0 0 10px rgba(0, 113, 206, 0); }
+      }
+
+      .checkout-layout {
+        flex: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(280px, 0.8fr);
+        gap: 24px;
+        min-height: 0;
+      }
+
+      .checkout-main {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        overflow-y: auto;
+        padding-right: 12px;
+      }
+
+      .checkout-main::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .checkout-main::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 10px;
+      }
+
+      .checkout-main::-webkit-scrollbar-thumb {
+        background: rgba(0, 113, 206, 0.3);
+        border-radius: 10px;
+      }
+
+      .checkout-main::-webkit-scrollbar-thumb:hover {
+        background: rgba(0, 113, 206, 0.5);
+      }
+
+      .panel, .summary-card {
+        background: var(--card-bg);
+        border: 1px solid rgba(148, 163, 184, 0.14);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        padding: 20px;
+      }
+
+      .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      .panel-header > div:first-child {
+        flex: 1;
+      }
+
+      .eyebrow {
+        margin: 0 0 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-size: 0.65rem;
+        font-weight: 800;
+        color: var(--muted);
+      }
+
+      .panel-header h1,
+      .panel-header h2,
+      .summary-header h3 {
+        margin: 0;
+        letter-spacing: -0.04em;
+      }
+
+      .panel-header h1 {
+        font-size: clamp(1.4rem, 3vw, 1.8rem);
+      }
+
+      .panel-header h2 {
+        font-size: clamp(1.1rem, 2vw, 1.4rem);
+      }
+
+      .ghost-btn, .link-btn, .primary-btn, .promo-row button {
+        border: none;
+        border-radius: 12px;
+        transition: all 0.15s ease;
+        font-weight: 700;
+      }
+
+      .ghost-btn:hover, .link-btn:hover, .primary-btn:hover, .promo-row button:hover {
+        transform: translateY(-2px);
+      }
+
+      .ghost-btn {
+        background: #edf3ff;
+        color: var(--walmart-blue-dark);
+        padding: 10px 14px;
+        font-size: 0.85rem;
+      }
+
+      .cart-items {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .item-card {
+        display: grid;
+        grid-template-columns: 110px minmax(0, 1fr) auto;
+        gap: 14px;
+        align-items: center;
+        background: #fafbff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 14px;
+        transition: all 0.2s;
+      }
+
+      .item-card:hover {
+        box-shadow: 0 8px 20px rgba(0, 113, 206, 0.08);
+        border-color: rgba(0, 113, 206, 0.3);
+      }
+
+      .item-thumb {
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 14px;
+        background-size: cover;
+        background-position: center;
+        box-shadow: inset 0 -8px 16px rgba(0, 0, 0, 0.05);
+      }
+
+      .thumb-one {
+        background: linear-gradient(135deg, #e9eef8, #cfd9ef 40%, #a7bdd9 100%);
+        position: relative;
+      }
+
+      .thumb-one::before {
+        content: "";
+        position: absolute;
+        inset: 18% 18% 22% 18%;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #4b5b74, #273654);
+        box-shadow: inset 0 -12px 16px rgba(0, 0, 0, 0.15);
+      }
+
+      .thumb-two {
+        background: linear-gradient(135deg, #dfe9ff, #c4d0f7 40%, #a3b7e5 100%);
+        position: relative;
+      }
+
+      .thumb-two::before {
+        content: "";
+        position: absolute;
+        inset: 24% 22% 24% 22%;
+        border-radius: 24px 24px 30px 30px;
+        background: linear-gradient(180deg, #2b2d34, #0d0d12);
+      }
+
+      .thumb-three {
+        background: linear-gradient(135deg, #f0f1f6, #dfe3ee 42%, #c2c7d7 100%);
+        position: relative;
+      }
+
+      .thumb-three::before {
+        content: "";
+        position: absolute;
+        inset: 18% 22% 18% 22%;
+        border-radius: 18px;
+        background: linear-gradient(180deg, #a7adba, #5a5f6f);
+      }
+
+      .item-meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
+        flex-wrap: wrap;
+      }
+
+      .badge {
+        background: #e8f9ef;
+        color: var(--green);
+        border-radius: 999px;
+        font-size: 0.65rem;
+        font-weight: 700;
+        padding: 5px 7px;
+      }
+
+      .badge.alt {
+        background: #fff3d8;
+        color: #796400;
+      }
+
+      .badge.neutral {
+        background: #eaf2ff;
+        color: var(--walmart-blue-dark);
+      }
+
+      .stock {
+        color: var(--green);
+        font-size: 0.7rem;
+        font-weight: 700;
+      }
+
+      .item-info h2 {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.3;
+        letter-spacing: -0.03em;
+      }
+
+      .item-subtext {
+        margin: 6px 0 10px;
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+
+      .item-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .qty-box {
+        display: flex;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+        overflow: hidden;
+      }
+
+      .qty-box button {
+        border: none;
+        background: #f8fafc;
+        width: 28px;
+        height: 28px;
+        font-size: 1rem;
+        color: var(--text);
+        transition: all 0.15s;
+      }
+
+      .qty-box button:hover {
+        background: #eef3fb;
+      }
+
+      .qty-box span {
+        min-width: 30px;
+        text-align: center;
+        font-weight: 700;
+        font-size: 0.9rem;
+      }
+
+      .link-btn {
+        background: transparent;
+        color: var(--walmart-blue-dark);
+        font-size: 0.8rem;
+        padding: 0;
+      }
+
+      .item-price {
+        font-size: 1.2rem;
+        font-weight: 900;
+        letter-spacing: -0.04em;
+        white-space: nowrap;
+      }
+
+      .delivery-options, .payment-methods {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .option-block, .payment-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #f9fbff;
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        padding: 12px 14px;
+        transition: all 0.2s ease;
+        cursor: pointer;
+      }
+
+      .option-block:hover, .payment-card:hover {
+        border-color: rgba(0, 113, 206, 0.3);
+      }
+
+      .option-block input, .payment-card input {
+        accent-color: var(--walmart-blue);
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+      }
+
+      .option-block.selected, .payment-card.selected {
+        border-color: var(--walmart-blue);
+        box-shadow: 0 8px 24px rgba(0, 113, 206, 0.1);
+        background: #f1f8ff;
+      }
+
+      .option-copy {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .option-title {
+        font-weight: 700;
+        font-size: 0.95rem;
+      }
+
+      .option-meta {
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .option-price {
+        font-weight: 700;
+        font-size: 0.9rem;
+        white-space: nowrap;
+      }
+
+      .payment-card {
+        justify-content: space-between;
+      }
+
+      .card-brand {
+        font-weight: 800;
+        font-size: 0.75rem;
+        color: #1e5daa;
+        background: #dfefff;
+        border-radius: 8px;
+        padding: 6px 8px;
+      }
+
+      .card-brand.alt {
+        background: #fff1d9;
+        color: #7d5716;
+      }
+
+      .card-brand.alt-two {
+        background: #dff5ef;
+        color: #0f7a5c;
+      }
+
+      .card-number {
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: var(--text);
+      }
+
+      .billing-box {
+        margin-top: 14px;
+        background: #fafcff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px;
+      }
+
+      .field-row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+
+      .field-row:last-child {
+        margin-bottom: 0;
+      }
+
+      .field-row.inline {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .field-row label {
+        color: var(--muted);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .field-row input {
+        width: 100%;
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--text);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-weight: 600;
+        transition: all 0.2s;
+      }
+
+      .field-row input:focus {
+        outline: none;
+        border-color: var(--walmart-blue);
+        box-shadow: 0 0 0 3px rgba(0, 113, 206, 0.1);
+      }
+
+      .checkout-summary {
+        position: relative;
+      }
+
+      .summary-card {
+        position: sticky;
+        top: 20px;
+        height: fit-content;
+        max-height: calc(100vh - 160px);
+        overflow-y: auto;
+      }
+
+      .summary-card::-webkit-scrollbar {
+        width: 4px;
+      }
+
+      .summary-card::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .summary-card::-webkit-scrollbar-thumb {
+        background: rgba(0, 113, 206, 0.2);
+        border-radius: 4px;
+      }
+
+      .summary-header {
+        margin-bottom: 14px;
+      }
+
+      .summary-header h3 {
+        font-size: 1.2rem;
+      }
+
+      .promo-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      .promo-row input {
+        border: 1.5px solid var(--line);
+        background: #f8fafd;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        font-size: 0.75rem;
+        transition: all 0.2s;
+      }
+
+      .promo-row input:focus {
+        outline: none;
+        border-color: var(--walmart-blue);
+      }
+
+      .promo-row button {
+        background: var(--walmart-yellow);
+        color: #1d1e21;
+        padding: 0 12px;
+        font-size: 0.8rem;
+        box-shadow: 0 6px 16px rgba(255, 194, 32, 0.25);
+      }
+
+      .summary-lines {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        padding: 14px 0;
+      }
+
+      .summary-line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      .summary-line strong {
+        color: var(--text);
+        font-weight: 700;
+      }
+
+      .summary-line.discount {
+        color: var(--green);
+      }
+
+      .summary-line.discount strong {
+        color: var(--green);
+      }
+
+      .summary-total {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 14px;
+        margin-bottom: 14px;
+        padding: 4px 0;
+      }
+
+      .summary-total span {
+        font-size: 1rem;
+        font-weight: 700;
+      }
+
+      .summary-total strong {
+        font-size: 1.8rem;
+        letter-spacing: -0.06em;
+      }
+
+      .primary-btn {
+        width: 100%;
+        min-height: 50px;
+        border: none;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--walmart-yellow), var(--walmart-yellow-dark));
+        color: #14191f;
+        font-weight: 900;
+        font-size: 1rem;
+        box-shadow: 0 12px 24px rgba(255, 194, 32, 0.3);
+        transition: all 0.2s;
+      }
+
+      .primary-btn:hover {
+        box-shadow: 0 16px 32px rgba(255, 194, 32, 0.4);
+      }
+
+      .primary-btn:active {
+        transform: scale(0.98);
+      }
+
+      .secure-row {
+        margin-top: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+
+      .lock-icon {
+        font-size: 0.9rem;
+      }
+
+      @media (max-width: 1000px) {
+        .checkout-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .summary-card {
+          position: static;
+          max-height: none;
+        }
+      }
+
+      @media (max-width: 700px) {
+        .page-shell {
+          padding: 12px;
+        }
+
+        .topbar {
+          padding: 12px;
+        }
+
+        .checkout-progress {
+          margin-left: 0;
+          width: 100%;
+          order: 3;
+        }
+
+        .step {
+          font-size: 0.65rem;
+          padding: 6px 10px;
+        }
+
+        .item-card {
+          grid-template-columns: 90px minmax(0, 1fr);
+        }
+
+        .item-price {
+          grid-column: 1 / -1;
+          justify-self: flex-end;
+          margin-top: 4px;
+        }
+
+        .panel-header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .ghost-btn {
+          width: 100%;
+        }
+
+        .field-row.inline {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <div class="brand-wrap">
+          <div class="brand-mark">
+            <span class="brand-spark">W</span>
+          </div>
+          <div class="brand-copy">
+            <span class="brand-name">Walmart</span>
+            <span class="brand-subtitle">Checkout</span>
+          </div>
+        </div>
+
+        <nav class="checkout-progress" aria-label="Checkout progress">
+          <span class="step active">Cart</span>
+          <span class="step current">Shipping</span>
+          <span class="step">Payment</span>
+          <span class="step">Review</span>
+        </nav>
+      </header>
+
+      <main class="checkout-layout">
+        <section class="checkout-main">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Your cart</p>
+                <h1>3 items</h1>
+              </div>
+              <button class="ghost-btn">Edit</button>
+            </div>
+
+            <div class="cart-items">
+              <article class="item-card">
+                <div class="item-thumb thumb-one" aria-hidden="true"></div>
+                <div class="item-info">
+                  <div class="item-meta">
+                    <span class="badge">Pickup</span>
+                    <span class="stock">In stock</span>
+                  </div>
+                  <h2>65" 4K UHD Smart TV</h2>
+                  <p class="item-subtext">Model: GV-65UHD</p>
+                  <div class="item-controls">
+                    <div class="qty-box">
+                      <button aria-label="Decrease quantity">−</button>
+                      <span>1</span>
+                      <button aria-label="Increase quantity">+</button>
+                    </div>
+                    <button class="link-btn">Remove</button>
+                  </div>
+                </div>
+                <div class="item-price">$399</div>
+              </article>
+
+              <article class="item-card">
+                <div class="item-thumb thumb-two" aria-hidden="true"></div>
+                <div class="item-info">
+                  <div class="item-meta">
+                    <span class="badge alt">Best seller</span>
+                    <span class="stock">In stock</span>
+                  </div>
+                  <h2>AirPods Pro (2nd Gen)</h2>
+                  <p class="item-subtext">MagSafe charging case</p>
+                  <div class="item-controls">
+                    <div class="qty-box">
+                      <button aria-label="Decrease quantity">−</button>
+                      <span>1</span>
+                      <button aria-label="Increase quantity">+</button>
+                    </div>
+                    <button class="link-btn">Remove</button>
+                  </div>
+                </div>
+                <div class="item-price">$249</div>
+              </article>
+
+              <article class="item-card">
+                <div class="item-thumb thumb-three" aria-hidden="true"></div>
+                <div class="item-info">
+                  <div class="item-meta">
+                    <span class="badge neutral">Express</span>
+                    <span class="stock">In stock</span>
+                  </div>
+                  <h2>8-Quart Air Fryer</h2>
+                  <p class="item-subtext">Black - 1700W</p>
+                  <div class="item-controls">
+                    <div class="qty-box">
+                      <button aria-label="Decrease quantity">−</button>
+                      <span>1</span>
+                      <button aria-label="Increase quantity">+</button>
+                    </div>
+                    <button class="link-btn">Remove</button>
+                  </div>
+                </div>
+                <div class="item-price">$79.99</div>
+              </article>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Delivery</p>
+                <h2>Choose option</h2>
+              </div>
+            </div>
+
+            <div class="delivery-options">
+              <label class="option-block selected">
+                <input type="radio" name="delivery" checked />
+                <div class="option-copy">
+                  <span class="option-title">Home delivery</span>
+                  <span class="option-meta">Arrives in 2 days • Free</span>
+                </div>
+                <span class="option-price">$0</span>
+              </label>
+
+              <label class="option-block">
+                <input type="radio" name="delivery" />
+                <div class="option-copy">
+                  <span class="option-title">Store pickup</span>
+                  <span class="option-meta">Ready in 1 hour • Free</span>
+                </div>
+                <span class="option-price">$0</span>
+              </label>
+
+              <label class="option-block">
+                <input type="radio" name="delivery" />
+                <div class="option-copy">
+                  <span class="option-title">Express shipping</span>
+                  <span class="option-meta">Tomorrow • $19.99</span>
+                </div>
+                <span class="option-price">$19.99</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Payment</p>
+                <h2>Payment method</h2>
+              </div>
+            </div>
+
+            <div class="payment-methods">
+              <label class="payment-card selected">
+                <input type="radio" name="payment" checked />
+                <div class="card-brand">Visa</div>
+                <div class="card-number">•••• 4582</div>
+              </label>
+
+              <label class="payment-card">
+                <input type="radio" name="payment" />
+                <div class="card-brand alt">Mastercard</div>
+                <div class="card-number">•••• 1967</div>
+              </label>
+
+              <label class="payment-card">
+                <input type="radio" name="payment" />
+                <div class="card-brand alt-two">PayPal</div>
+                <div class="card-number">Connected</div>
+              </label>
+            </div>
+
+            <div class="billing-box">
+              <div class="field-row">
+                <label>Cardholder name</label>
+                <input type="text" value="Amanda Hughes" />
+              </div>
+              <div class="field-row">
+                <label>Billing zip</label>
+                <input type="text" value="75019" />
+              </div>
+              <div class="field-row inline">
+                <div>
+                  <label>Exp. date</label>
+                  <input type="text" value="09/28" />
+                </div>
+                <div>
+                  <label>CVV</label>
+                  <input type="text" value="482" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="checkout-summary">
+          <div class="summary-card">
+            <div class="summary-header">
+              <p class="eyebrow">Order summary</p>
+              <h3>Today</h3>
+            </div>
+
+            <div class="promo-row">
+              <input type="text" value="SAVE10" aria-label="Promo code" />
+              <button>Apply</button>
+            </div>
+
+            <div class="summary-lines">
+              <div class="summary-line">
+                <span>Subtotal</span>
+                <strong>$727.99</strong>
+              </div>
+              <div class="summary-line">
+                <span>Shipping</span>
+                <strong>$0.00</strong>
+              </div>
+              <div class="summary-line">
+                <span>Taxes</span>
+                <strong>$55.60</strong>
+              </div>
+              <div class="summary-line discount">
+                <span>Promo discount</span>
+                <strong>−$72.80</strong>
+              </div>
+            </div>
+
+            <div class="summary-total">
+              <span>Total</span>
+              <strong>$710.79</strong>
+            </div>
+
+            <button class="primary-btn">Complete order</button>
+
+            <div class="secure-row">
+              <span class="lock-icon">🔒</span>
+              <span>Secure checkout</span>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        // Radio button selection handling
+        const radioGroups = document.querySelectorAll('input[type="radio"][name]');
+        radioGroups.forEach((input) => {
+          input.addEventListener("change", () => {
+            const groupName = input.name;
+            const groupOptions = document.querySelectorAll(`input[type="radio"][name="${groupName}"]`);
+            groupOptions.forEach((radio) => {
+              const card = radio.closest(".option-block, .payment-card");
+              if (card) {
+                card.classList.toggle("selected", radio.checked);
+              }
+            });
+          });
+        });
+
+        // Quantity controls
+        const qtyButtons = document.querySelectorAll(".qty-box button");
+        qtyButtons.forEach((button) => {
+          button.addEventListener("click", () => {
+            const qtyLabel = button.parentElement.querySelector("span");
+            let currentQty = parseInt(qtyLabel.textContent, 10);
+            if (button.textContent.trim() === "+") {
+              currentQty = Math.min(currentQty + 1, 99);
+            } else if (currentQty > 1) {
+              currentQty -= 1;
+            }
+            qtyLabel.textContent = currentQty;
+          });
+        });
+
+        // Promo code application
+        const applyPromo = document.querySelector(".promo-row button");
+        applyPromo?.addEventListener("click", () => {
+          const promoInput = document.querySelector(".promo-row input");
+          const discountLine = document.querySelector(".summary-line.discount strong");
+          const totalAmount = document.querySelector(".summary-total strong");
+          if (promoInput && discountLine && totalAmount) {
+            const promoValue = promoInput.value.trim().toUpperCase();
+            if (promoValue === "SAVE10") {
+              discountLine.textContent = "−$72.80";
+              totalAmount.textContent = "$710.79";
+              promoInput.style.borderColor = "var(--green)";
+            } else {
+              discountLine.textContent = "−$0.00";
+              totalAmount.textContent = "$783.59";
+              promoInput.style.borderColor = "#ef4444";
+            }
+          }
+        });
+
+        // Remove button handlers
+        const removeButtons = document.querySelectorAll(".link-btn");
+        removeButtons.forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            const card = btn.closest(".item-card");
+            card?.style.setProperty("opacity", "0.5");
+            card?.style.setProperty("pointer-events", "none");
+          });
+        });
+
+        // Complete order button
+        const completeBtn = document.querySelector(".primary-btn");
+        completeBtn?.addEventListener("click", () => {
+          alert("Order completed! 🎉 Total: $710.79");
+        });
+      });
+    </script>
+  </body>
+</html>
