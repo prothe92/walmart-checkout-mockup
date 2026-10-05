@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Walmart Checkout Mockup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <div class="brand-wrap">
+          <div class="brand-mark">
+            <span class="brand-spark">W</span>
+          </div>
+          <div class="brand-copy">
+            <span class="brand-name">Walmart</span>
+            <span class="brand-subtitle">Checkout</span>
+          </div>
+        </div>
+
+        <nav class="checkout-progress" aria-label="Checkout progress">
+          <span class="step active">Cart</span>
+          <span class="step current">Shipping</span>
+          <span class="step">Payment</span>
+          <span class="step">Review</span>
+        </nav>
+      </header>
+
+      <main class="checkout-layout">
+        <section class="checkout-main">
+          <div class="panel cart-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Your cart</p>
+                <h1>3 items ready for checkout</h1>
+              </div>
+              <button class="ghost-btn">Edit cart</button>
+            </div>
+
+            <div class="cart-items">
+              <article class="item-card">
+                <div class="item-thumb thumb-one" aria-hidden="true"></div>
+                <div class="item-info">
+                  <div class="item-meta">
+                    <span class="badge">Pickup available</span>
+                    <span class="stock">In stock</span>
+                  </div>
+                  <h2>Great Value 65" 4K UHD Smart TV</h2>
+                  <p class="item-subtext">Model: GV-65UHD</p>
+                  <div class="item-controls">
+                    <div class="qty-box">
+                      <button aria-label="Decrease quantity">-</button>
+                      <span>1</span>
+                      <button aria-label="Increase quantity">+</button>
+                    </div>
+                    <button class="link-btn">Remove</button>
+                  </div>
+                </div>
+                <div class="item-price">
+                  <strong>$399.00</strong>
+                </div>
+              </article>
+
+              <article class="item-card">
+                <div class="item-thumb thumb-two" aria-hidden="true"></div>
+                <div class="item-info">
+                  <div class="item-meta">
+                    <span class="badge alt">Best seller</span>
+                    <span class="stock">In stock</span>
+                  </div>
+                  <h2>Apple AirPods Pro (2nd Gen)</h2>
+                  <p class="item-subtext">with MagSafe charging case</p>
+                  <div class="item-controls">
+                    <div class="qty-box">
+                      <button aria-label="Decrease quantity">-</button>
+                      <span>1</span>
+                      <button aria-label="Increase quantity">+</button>
+                    </div>
+                    <button class="link-btn">Remove</button>
+                  </div>
+                </div>
+                <div class="item-price">
+                  <strong>$249.00</strong>
+                </div>
+              </article>
+
+              <article class="item-card">
+                <div class="item-thumb thumb-three" aria-hidden="true"></div>
+                <div class="item-info">
+                  <div class="item-meta">
+                    <span class="badge neutral">Delivery by Thu</span>
+                    <span class="stock">In stock</span>
+                  </div>
+                  <h2>Costway 8-Quart Air Fryer</h2>
+                  <p class="item-subtext">Black - 1700W</p>
+                  <div class="item-controls">
+                    <div class="qty-box">
+                      <button aria-label="Decrease quantity">-</button>
+                      <span>1</span>
+                      <button aria-label="Increase quantity">+</button>
+                    </div>
+                    <button class="link-btn">Remove</button>
+                  </div>
+                </div>
+                <div class="item-price">
+                  <strong>$79.99</strong>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div class="panel delivery-panel">
+            <div class="panel-header compact">
+              <div>
+                <p class="eyebrow">Delivery</p>
+                <h2>Choose a delivery option</h2>
+              </div>
+            </div>
+
+            <div class="delivery-options">
+              <label class="option-block selected">
+                <input type="radio" name="delivery" checked />
+                <div class="option-copy">
+                  <span class="option-title">Home delivery</span>
+                  <span class="option-meta">Arrives in 2 days • Free</span>
+                </div>
+                <span class="option-price">$0.00</span>
+              </label>
+
+              <label class="option-block">
+                <input type="radio" name="delivery" />
+                <div class="option-copy">
+                  <span class="option-title">Store pickup</span>
+                  <span class="option-meta">Ready in 1 hour • Free</span>
+                </div>
+                <span class="option-price">$0.00</span>
+              </label>
+
+              <label class="option-block">
+                <input type="radio" name="delivery" />
+                <div class="option-copy">
+                  <span class="option-title">Express shipping</span>
+                  <span class="option-meta">Arrives tomorrow • $19.99</span>
+                </div>
+                <span class="option-price">$19.99</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="panel payment-panel">
+            <div class="panel-header compact">
+              <div>
+                <p class="eyebrow">Payment</p>
+                <h2>Payment method</h2>
+              </div>
+              <button class="ghost-btn">Update</button>
+            </div>
+
+            <div class="payment-methods">
+              <label class="payment-card selected">
+                <input type="radio" name="payment" checked />
+                <div class="card-brand">Visa</div>
+                <div class="card-number">•••• 4582</div>
+              </label>
+
+              <label class="payment-card">
+                <input type="radio" name="payment" />
+                <div class="card-brand alt">Mastercard</div>
+                <div class="card-number">•••• 1967</div>
+              </label>
+
+              <label class="payment-card">
+                <input type="radio" name="payment" />
+                <div class="card-brand alt-two">PayPal</div>
+                <div class="card-number">Connected</div>
+              </label>
+            </div>
+
+            <div class="billing-box">
+              <div class="field-row">
+                <label>Cardholder name</label>
+                <input type="text" value="Amanda Hughes" />
+              </div>
+              <div class="field-row">
+                <label>Billing zip code</label>
+                <input type="text" value="75019" />
+              </div>
+              <div class="field-row inline">
+                <div>
+                  <label>Exp. date</label>
+                  <input type="text" value="09/28" />
+                </div>
+                <div>
+                  <label>CVV</label>
+                  <input type="text" value="482" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="checkout-summary">
+          <div class="summary-card">
+            <div class="summary-header">
+              <p class="eyebrow">Order summary</p>
+              <h3>Today</h3>
+            </div>
+
+            <div class="promo-row">
+              <input type="text" value="SAVE10" aria-label="Promo code" />
+              <button>Apply</button>
+            </div>
+
+            <div class="summary-lines">
+              <div class="summary-line">
+                <span>Subtotal</span>
+                <strong>$727.99</strong>
+              </div>
+              <div class="summary-line">
+                <span>Shipping</span>
+                <strong>$0.00</strong>
+              </div>
+              <div class="summary-line">
+                <span>Taxes</span>
+                <strong>$55.60</strong>
+              </div>
+              <div class="summary-line discount">
+                <span>Promo discount</span>
+                <strong>-$72.80</strong>
+              </div>
+            </div>
+
+            <div class="summary-total">
+              <span>Total</span>
+              <strong>$710.79</strong>
+            </div>
+
+            <button class="primary-btn">Complete order</button>
+
+            <div class="secure-row">
+              <span class="lock-icon">🔒</span>
+              <span>Secure checkout • SSL encrypted</span>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
