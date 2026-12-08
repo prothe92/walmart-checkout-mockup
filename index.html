@@ -239,7 +239,7 @@
               <strong>$710.79</strong>
             </div>
 
-            <button class="primary-btn">Complete order</button>
+            <button class="primary-btn" type="button">Continue to payment</button>
 
             <div class="secure-row">
               <span class="lock-icon">🔒</span>
@@ -251,5 +251,11 @@
     </div>
 
     <script src="script.js"></script>
+    <script>
+      // The cart page's primary action leads to the payment step.
+      document.querySelector(".primary-btn")?.addEventListener("click", () => {
+        window.location.href = "checkout.html";
+      });
+    </script>
   </body>
 </html>

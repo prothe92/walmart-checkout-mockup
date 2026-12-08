@@ -115,6 +115,15 @@
         text-transform: uppercase;
       }
 
+      a.step {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      a.step:hover {
+        text-decoration: underline;
+      }
+
       .checkout-progress {
         display: flex;
         align-items: center;
@@ -723,7 +732,16 @@
           padding: 12px;
         }
 
-        .checkout-progress {
+        a.step {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      a.step:hover {
+        text-decoration: underline;
+      }
+
+      .checkout-progress {
           margin-left: 0;
           width: 100%;
           order: 3;
@@ -773,7 +791,7 @@
         </div>
 
         <nav class="checkout-progress" aria-label="Checkout progress">
-          <span class="step active">Cart</span>
+          <a class="step active" href="index.html">Cart</a>
           <span class="step current">Shipping</span>
           <span class="step">Payment</span>
           <span class="step">Review</span>
